@@ -75,6 +75,29 @@
 			"dependsOn": []
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/PL_TEST_RUN')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Wait1",
+						"type": "Wait",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"waitTimeInSeconds": 10
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/DS_ADLS_Parquet')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
@@ -464,7 +487,7 @@
 								{
 									"type": "Query",
 									"text": {
-										"value": "@concat(\n'UPDATE ctrl.audit_log SET status = ''SUCCESS'', ',\n'end_time = SYSUTCDATETIME(), ',\n'records_written = ',\nstring(activity('Bronze to Silver').output.runOutput),\n' WHERE adf_run_id = ''',\npipeline().parameters.adf_run_id,\n''' AND table_id = ',\nstring(pipeline().parameters.table_id),\n';'\n)",
+										"value": "@UPDATE ctrl.audit_log SET status = 'SUCCESS', end_time = SYSUTCDATETIME(),records_written =@{activity('Bronze to Silver').output.runOutput}\nWHERE adf_run_id ='@{pipeline().parameters.adf_run_id}' AND table_id ='@{pipeline().parameters.table_id}'",
 										"type": "Expression"
 									}
 								}
@@ -745,6 +768,8 @@
 					{
 						"name": "Ingest all tables",
 						"type": "ForEach",
+						"state": "Inactive",
+						"onInactiveMarkAs": "Succeeded",
 						"dependsOn": [
 							{
 								"activity": "Read source table list",
@@ -851,7 +876,7 @@
 											{
 												"type": "Query",
 												"text": {
-													"value": "@concat(\n'UPDATE ctrl.audit_log SET status = ''FAILED'', ',\n'end_time = SYSUTCDATETIME() ',\n'WHERE adf_run_id = ''',\npipeline().parameters.adf_run_id,\n''' AND table_id = ',\nstring(item().table_id),\n';'\n)",
+													"value": "@concat(\n'UPDATE ctrl.audit_log SET status = ''FAILED'', ',\n'end_time = SYSUTCDATETIME() ',\n'WHERE adf_run_id = ''',\npipeline().RunId,\n''' AND table_id = ',\nstring(item().table_id),\n';'\n)",
 													"type": "Expression"
 												}
 											}
@@ -873,12 +898,7 @@
 					},
 					"adf_run_id": {
 						"type": "string",
-						"defaultValue": "@pipeline().RunId"
-					}
-				},
-				"variables": {
-					"test": {
-						"type": "String"
+						"defaultValue": "a1"
 					}
 				},
 				"annotations": []
