@@ -49,6 +49,29 @@
 	},
 	"resources": [
 		{
+			"name": "[concat(parameters('factoryName'), '/PL_TEST_RUN')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Wait1",
+						"type": "Wait",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"waitTimeInSeconds": 10
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": []
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/LS_ADLS')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
 			"apiVersion": "2018-06-01",
@@ -71,29 +94,6 @@
 				"typeProperties": {
 					"baseUrl": "[parameters('LS_AzureKeyVault_properties_typeProperties_baseUrl')]"
 				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/PL_TEST_RUN')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Wait1",
-						"type": "Wait",
-						"dependsOn": [],
-						"userProperties": [],
-						"typeProperties": {
-							"waitTimeInSeconds": 10
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"annotations": []
 			},
 			"dependsOn": []
 		},
@@ -487,7 +487,7 @@
 								{
 									"type": "Query",
 									"text": {
-										"value": "@UPDATE ctrl.audit_log SET status = 'SUCCESS', end_time = SYSUTCDATETIME(),records_written =@{activity('Bronze to Silver').output.runOutput}\nWHERE adf_run_id ='@{pipeline().parameters.adf_run_id}' AND table_id ='@{pipeline().parameters.table_id}'",
+										"value": "UPDATE ctrl.audit_log SET status = 'SUCCESS', end_time = SYSUTCDATETIME(),records_written =@{activity('Bronze to Silver').output.runOutput}\nWHERE adf_run_id ='@{pipeline().parameters.adf_run_id}' AND table_id ='@{pipeline().parameters.table_id}'",
 										"type": "Expression"
 									}
 								}
@@ -635,8 +635,7 @@
 						"defaultValue": "1"
 					},
 					"adf_run_id": {
-						"type": "string",
-						"defaultValue": "a1"
+						"type": "string"
 					}
 				},
 				"variables": {
@@ -811,7 +810,7 @@
 												"type": "Expression"
 											},
 											"adf_run_id": {
-												"value": "@pipeline().parameters.adf_run_id",
+												"value": "@pipeline().RunId",
 												"type": "Expression"
 											}
 										}

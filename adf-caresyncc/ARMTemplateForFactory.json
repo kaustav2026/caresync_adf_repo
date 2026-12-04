@@ -283,7 +283,7 @@
 								{
 									"type": "Query",
 									"text": {
-										"value": "@UPDATE ctrl.audit_log SET status = 'SUCCESS', end_time = SYSUTCDATETIME(),records_written =@{activity('Bronze to Silver').output.runOutput}\nWHERE adf_run_id ='@{pipeline().parameters.adf_run_id}' AND table_id ='@{pipeline().parameters.table_id}'",
+										"value": "UPDATE ctrl.audit_log SET status = 'SUCCESS', end_time = SYSUTCDATETIME(),records_written =@{activity('Bronze to Silver').output.runOutput}\nWHERE adf_run_id ='@{pipeline().parameters.adf_run_id}' AND table_id ='@{pipeline().parameters.table_id}'",
 										"type": "Expression"
 									}
 								}
@@ -431,8 +431,7 @@
 						"defaultValue": "1"
 					},
 					"adf_run_id": {
-						"type": "string",
-						"defaultValue": "a1"
+						"type": "string"
 					}
 				},
 				"variables": {
@@ -535,7 +534,7 @@
 												"type": "Expression"
 											},
 											"adf_run_id": {
-												"value": "@pipeline().parameters.adf_run_id",
+												"value": "@pipeline().RunId",
 												"type": "Expression"
 											}
 										}
@@ -630,6 +629,29 @@
 				"[concat(variables('factoryId'), '/pipelines/PL_SOURCE_TO_SILVER_INNER')]",
 				"[concat(variables('factoryId'), '/linkedServices/LS_AzureSqlDatabase')]"
 			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/PL_TEST_RUN')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Wait1",
+						"type": "Wait",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"waitTimeInSeconds": 10
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": []
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/Test')]",
@@ -883,29 +905,6 @@
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/linkedServices/LS_AzureKeyVault')]"
 			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/PL_TEST_RUN')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"activities": [
-					{
-						"name": "Wait1",
-						"type": "Wait",
-						"dependsOn": [],
-						"userProperties": [],
-						"typeProperties": {
-							"waitTimeInSeconds": 10
-						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"annotations": []
-			},
-			"dependsOn": []
 		}
 	]
 }
